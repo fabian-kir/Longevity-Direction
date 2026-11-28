@@ -4,7 +4,7 @@ import IntervalUI
 import SwiftData
 import SwiftUI
 
-enum AppTab: Hashable {
+enum AppTab: String, Hashable {
     case focus
     case train
     case nutrition
@@ -64,6 +64,14 @@ final class AppServices {
         self.pendingMeals = PendingMealQueue(openRouter: openRouter) { [weak self] entry in
             await self?.recordNutritionEntry(entry)
         }
+        #if DEBUG
+        // Screenshots: `-mockData -screenshotTab train` opens straight on that tab.
+        if MockMode.isActive,
+           let raw = UserDefaults.standard.string(forKey: "screenshotTab"),
+           let tab = AppTab(rawValue: raw) {
+            selectedTab = tab
+        }
+        #endif
     }
 
     func bootstrap() async {

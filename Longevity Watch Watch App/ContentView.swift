@@ -21,6 +21,14 @@ struct ContentView: View {
             }
         }
         .onAppear { model.onAppear() }
+        #if DEBUG
+        // Screenshots: `-mockData -screenshotAutostart YES` opens mid-workout.
+        .task {
+            if MockMode.isActive, UserDefaults.standard.bool(forKey: "screenshotAutostart") {
+                await model.startPrimary(mode: .n4x4)
+            }
+        }
+        #endif
         .alert(timerOnlyTitle, isPresented: $model.showTimerOnlyWarning) {
             Button("OK", role: .cancel) {}
         } message: {

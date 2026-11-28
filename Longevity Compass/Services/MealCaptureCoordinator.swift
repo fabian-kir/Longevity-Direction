@@ -1,5 +1,6 @@
 import AVFoundation
 import CoreImage
+import IntervalEngine
 import CoreImage.CIFilterBuiltins
 import SwiftUI
 import UIKit
@@ -109,6 +110,10 @@ final class MealCaptureCoordinator: NSObject {
     }
 
     func start() async {
+        #if DEBUG
+        // Demo mode runs in the simulator for screenshots: no camera, no prompt.
+        if MockMode.isActive { return }
+        #endif
         await requestAuthorization()
         guard authorization == .granted else { return }
         await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in

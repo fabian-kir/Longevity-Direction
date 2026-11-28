@@ -22,7 +22,12 @@ struct DataExportView: View {
     var body: some View {
         Form {
             Section("Privacy") {
-                Text("Your data stays on this iPhone. No cloud sync. No analytics. No account. AI features send meal photos and exercise names to OpenRouter, only if you allow it (see below).")
+                Text("Your data stays on this iPhone. No cloud sync. No analytics. No account. Barcodes and food searches are looked up on Open Food Facts. AI features send meal photos and exercise names to OpenRouter, only if you allow it (see below).")
+                    .font(.subheadline)
+            }
+
+            Section("Medical disclaimer") {
+                Text("Longevity Direction is not a medical device and does not give medical advice. The biological-age estimate, bloodwork ranges, priorities and digestion insights are for information only. Talk to a doctor before changing medication, diet or training because of something you see here.")
                     .font(.subheadline)
             }
 

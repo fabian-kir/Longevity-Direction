@@ -1,4 +1,5 @@
 import SwiftUI
+import IntervalEngine
 import SwiftData
 import UIKit
 
@@ -23,7 +24,7 @@ struct NutritionTabView: View {
     @State private var showDigestionInsights = false
     @State private var showPendingMeals = false
     @State private var focusTap: FocusTap?
-    @State private var isExpanded = false
+    @State private var isExpanded = Self.startsExpanded
     /// Live drag offset of the dashboard panel from its resting point.
     @State private var panelDrag: CGFloat = 0
     @State private var cameraSwipeAxis: SwipeAxis?
@@ -54,6 +55,15 @@ struct NutritionTabView: View {
     private enum SwipeAxis {
         case horizontal
         case vertical
+    }
+
+    /// Screenshots: demo mode opens with the dashboard up, since the simulator has no camera.
+    private static var startsExpanded: Bool {
+        #if DEBUG
+        return MockMode.isActive
+        #else
+        return false
+        #endif
     }
 
     var body: some View {

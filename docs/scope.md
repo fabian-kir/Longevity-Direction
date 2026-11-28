@@ -24,7 +24,7 @@ Strength-training log.
 
 - **Exercise log** — entries grouped by date, swipe to edit/delete.
 - **Add/edit exercise sheet** — pick from library, set sets/reps/weight, notes.
-- **Exercise library** — seeded with default exercises; user can add custom ones with optional AI-generated icons (Gemini 2.5 Flash Image).
+- **Exercise library** — seeded with default exercises; user can add custom ones with optional AI-generated icons (Gemini 3.1 Flash Image via OpenRouter; the Auto Router has no image-output endpoint).
 - **Empty state** — `ContentUnavailableView` with call-to-action.
 
 ## Nutrition tab

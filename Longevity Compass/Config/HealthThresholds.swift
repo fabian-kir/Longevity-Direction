@@ -223,16 +223,37 @@ enum HealthThresholds {
     // MARK: - OpenRouter / vision LLM
 
     enum OpenRouter {
-        // Every call (meal photos, muscle classification, exercise icons) uses
+        // Meal photos and muscle classification use
         // OpenRouter's Auto Router. It picks the model per request, so new models
         // are adopted without code changes. The model that actually answered is
         // read from the response's `model` field; cost from `usage.cost`.
         static let autoModel = "openrouter/auto"
         static let autoModelDisplayName = "OpenRouter Auto"
+        // Exception: the Auto Router finds no endpoint for image output, so exercise
+        // icons name an image model. Checked against `providerPreferences` (Nov 2026).
+        static let imageModel = "google/gemini-3.1-flash-image"
 
         static let endpoint = URL(string: "https://openrouter.ai/api/v1/chat/completions")!
         static let httpReferer = "https://github.com/fabian-kir/Longevity-Direction"
         static let appTitle    = "Longevity Direction"
+
+        // Sent with every request: route only to model providers that neither
+        // store requests nor train on them. Without it, OpenRouter may pick a
+        // provider that keeps meal photos.
+        static let providerPreferences: [String: Any] = ["data_collection": "deny"]
+
+        // Reasoning models (the Auto Router often picks one) count their thinking
+        // against `max_tokens`; uncapped, they can use it all and return nothing.
+        // `effort: "low"` keeps thinking short: Gemini 3 maps it to thinkingLevel
+        // "low"; budget-based models get ~20% of `max_tokens` (Anthropic: at least
+        // 1024). `exclude` drops the reasoning text from the reply; it is still billed.
+        // `effort` and `max_tokens` can't be combined here.
+        // https://openrouter.ai/docs/use-cases/reasoning-tokens
+        static let reasoning: [String: Any] = ["effort": "low", "exclude": true]
+        // Answer + reasoning. Both stay above Anthropic's 1024-token minimum
+        // budget so there is always room left for the answer.
+        static let mealMaxTokens = 3000    // answer ~600
+        static let muscleMaxTokens = 2000  // answer ~50
     }
 
     // MARK: - Biological age estimation

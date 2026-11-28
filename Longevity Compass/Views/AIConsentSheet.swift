@@ -61,7 +61,7 @@ struct AIConsentSheet: View {
                 }
 
                 Section("Who gets it") {
-                    Text("OpenRouter, which passes each request to an AI model provider it picks. Requests are billed to your own API key under OpenRouter’s terms.")
+                    Text("OpenRouter, which passes each request to an AI model provider it picks. Only providers that don’t store requests or train on them are used. Requests are billed to your own API key under OpenRouter’s terms.")
                     Link(destination: Self.privacyPolicy) {
                         Label("OpenRouter privacy policy", systemImage: "arrow.up.right.square")
                     }

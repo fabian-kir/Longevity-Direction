@@ -128,6 +128,113 @@ final class AIDataConsentTests: XCTestCase {
         XCTAssertEqual(result.secondary, [.glutes])
     }
 
+    func testEveryRequestAsksForProvidersThatKeepNothing() async throws {
+        let consent = AIDataConsent(defaults: defaults)
+        consent.grant()
+        let client = makeClient(consent: consent)
+
+        StubURLProtocol.respond(content: #"{"primary": ["quads"], "secondary": []}"#)
+        _ = try await client.classifyExerciseMuscles(exerciseName: "Squat")
+        // The canned reply isn't a valid meal or image; only the request matters here.
+        _ = try? await client.analyzeMealFingerprint(imageJPEG: Data([0xFF, 0xD8, 0xFF]))
+        _ = try? await client.generateExerciseImage(exerciseName: "Squat")
+
+        let bodies = StubURLProtocol.allRequests.map(Self.jsonBody)
+        XCTAssertEqual(bodies.count, 3)
+        for body in bodies {
+            let provider = body["provider"] as? [String: Any]
+            XCTAssertEqual(provider?["data_collection"] as? String, "deny")
+        }
+    }
+
+    // MARK: - Reasoning cap and cut-off replies
+
+    func testMealAndMuscleRequestsCapReasoning() async throws {
+        let client = makeGrantedClient()
+        StubURLProtocol.respond(content: #"{"primary": ["quads"], "secondary": []}"#)
+        _ = try await client.classifyExerciseMuscles(exerciseName: "Squat")
+        _ = try? await client.analyzeMealFingerprint(imageJPEG: Data([0xFF, 0xD8, 0xFF]))
+        _ = try? await client.generateExerciseImage(exerciseName: "Squat")
+
+        let bodies = StubURLProtocol.allRequests.map(Self.jsonBody)
+        XCTAssertEqual(bodies.count, 3)
+        for body in bodies.prefix(2) {
+            let reasoning = try XCTUnwrap(body["reasoning"] as? [String: Any])
+            XCTAssertEqual(reasoning["effort"] as? String, "low")
+            XCTAssertNil(reasoning["max_tokens"], "OpenRouter takes effort or max_tokens, not both")
+            let maxTokens = try XCTUnwrap(body["max_tokens"] as? Int)
+            XCTAssertGreaterThan(maxTokens, 1024, "Must leave room above the minimum reasoning budget")
+        }
+        XCTAssertNil(bodies[2]["reasoning"], "The icon request is left alone")
+    }
+
+    func testCutOffReplyIsRetriedOnceAndSecondReplyUsed() async throws {
+        let client = makeGrantedClient()
+        StubURLProtocol.enqueue(content: "", finishReason: "length")
+        StubURLProtocol.enqueue(content: #"{"primary": ["chest"], "secondary": ["triceps"]}"#, finishReason: "stop")
+
+        let result = try await client.classifyExerciseMuscles(exerciseName: "Bench Press")
+
+        XCTAssertEqual(StubURLProtocol.requestCount, 2)
+        XCTAssertEqual(result.primary, [.chest])
+        XCTAssertEqual(result.secondary, [.triceps])
+    }
+
+    func testHalfWrittenMealIsRetried() async throws {
+        let client = makeGrantedClient()
+        StubURLProtocol.enqueue(content: #"{"title": "Pasta", "items": ["#, finishReason: "length")
+        StubURLProtocol.enqueue(content: Self.validMealJSON, finishReason: "stop")
+
+        let analysis = try await client.analyzeMealFingerprint(imageJPEG: Data([0xFF, 0xD8, 0xFF]))
+
+        XCTAssertEqual(StubURLProtocol.requestCount, 2)
+        XCTAssertEqual(analysis.fingerprint.title, "Pasta")
+    }
+
+    func testTwoCutOffRepliesShowPlainError() async {
+        let client = makeGrantedClient()
+        StubURLProtocol.enqueue(content: "", finishReason: "length")
+        StubURLProtocol.enqueue(content: "", finishReason: "length")
+
+        do {
+            _ = try await client.classifyExerciseMuscles(exerciseName: "Squat")
+            XCTFail("Expected an error")
+        } catch {
+            XCTAssertEqual(error.localizedDescription,
+                           "The AI model ran out of room before answering. Please try again.")
+        }
+        XCTAssertEqual(StubURLProtocol.requestCount, 2, "Retry once, not more")
+    }
+
+    func testEmptyReplyWithoutCutOffIsRetriedOnce() async {
+        let client = makeGrantedClient()
+        StubURLProtocol.enqueue(content: "", finishReason: "stop")
+        StubURLProtocol.enqueue(content: "", finishReason: "stop")
+
+        do {
+            _ = try await client.classifyExerciseMuscles(exerciseName: "Squat")
+            XCTFail("Expected an error")
+        } catch {
+            XCTAssertEqual(error.localizedDescription, "The AI model returned no answer. Please try again.")
+        }
+        XCTAssertEqual(StubURLProtocol.requestCount, 2)
+    }
+
+    func testCompleteButInvalidReplyIsNotRetried() async {
+        let client = makeGrantedClient()
+        StubURLProtocol.enqueue(content: "not json", finishReason: "stop")
+
+        _ = try? await client.classifyExerciseMuscles(exerciseName: "Squat")
+
+        XCTAssertEqual(StubURLProtocol.requestCount, 1)
+    }
+
+    func testHTTPErrorShowsOpenRouterMessageNotJSON() {
+        let body = #"{"error":{"message":"No endpoints found","code":404,"metadata":{"routing_funnel":[]}}}"#
+        XCTAssertEqual(OpenRouterError.http(404, body).errorDescription, "OpenRouter 404: No endpoints found")
+        XCTAssertEqual(OpenRouterError.http(502, "Bad Gateway").errorDescription, "OpenRouter 502: Bad Gateway")
+    }
+
     // MARK: - Pending meal queue
 
     func testQueuedMealIsNotUploadedWithoutConsent() async throws {
@@ -151,6 +258,19 @@ final class AIDataConsentTests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    private func makeGrantedClient() -> OpenRouterClient {
+        let consent = AIDataConsent(defaults: defaults)
+        consent.grant()
+        return makeClient(consent: consent)
+    }
+
+    private static let validMealJSON = #"""
+    {"title": "Pasta", "items": [{"category": "refinedCarbs", "plateFraction": 0.7}],
+     "plantIngredients": ["tomato"], "aiNotes": null, "confidence": "high",
+     "estimatedKcalPer100g": 150, "proteinPer100g": 5, "carbsPer100g": 25, "fatPer100g": 3,
+     "fiberPer100g": 2, "typicalServingGrams": 400, "allergens": ["en:gluten"], "ingredients": ["pasta", "tomato"]}
+    """#
 
     private func makeClient(consent: AIDataConsent, apiKey: String? = "test-key") -> OpenRouterClient {
         let config = URLSessionConfiguration.ephemeral
@@ -183,6 +303,22 @@ final class AIDataConsentTests: XCTestCase {
         }
     }
 
+    /// URLProtocol sees the body as a stream, not as `httpBody`.
+    private static func jsonBody(_ request: URLRequest) -> [String: Any] {
+        var data = request.httpBody ?? Data()
+        if data.isEmpty, let stream = request.httpBodyStream {
+            stream.open()
+            defer { stream.close() }
+            var buffer = [UInt8](repeating: 0, count: 4096)
+            while stream.hasBytesAvailable {
+                let read = stream.read(&buffer, maxLength: buffer.count)
+                if read <= 0 { break }
+                data.append(buffer, count: read)
+            }
+        }
+        return (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
+    }
+
     private enum ExpectedError {
         case consentRequired
         case missingAPIKey
@@ -197,18 +333,22 @@ final class AIDataConsentTests: XCTestCase {
 }
 
 /// Records every request the client makes and answers with a canned chat response.
+/// Queued replies (`enqueue`) are used first, in order; then the `respond` default.
 private final class StubURLProtocol: URLProtocol {
     private static let lock = NSLock()
     nonisolated(unsafe) private static var requests: [URLRequest] = []
     nonisolated(unsafe) private static var responseContent = "{}"
+    nonisolated(unsafe) private static var queued: [(content: String, finishReason: String)] = []
 
     static var requestCount: Int { lock.withLock { requests.count } }
     static var lastRequest: URLRequest? { lock.withLock { requests.last } }
+    static var allRequests: [URLRequest] { lock.withLock { requests } }
 
     static func reset() {
         lock.withLock {
             requests = []
             responseContent = "{}"
+            queued = []
         }
     }
 
@@ -216,17 +356,21 @@ private final class StubURLProtocol: URLProtocol {
         lock.withLock { responseContent = content }
     }
 
+    static func enqueue(content: String, finishReason: String) {
+        lock.withLock { queued.append((content, finishReason)) }
+    }
+
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
-        let content = Self.lock.withLock {
+        let (content, finishReason) = Self.lock.withLock {
             Self.requests.append(request)
-            return Self.responseContent
+            return Self.queued.isEmpty ? (Self.responseContent, "stop") : Self.queued.removeFirst()
         }
         let body: [String: Any] = [
             "model": "stub/model",
-            "choices": [["message": ["role": "assistant", "content": content]]],
+            "choices": [["message": ["role": "assistant", "content": content], "finish_reason": finishReason]],
             "usage": ["prompt_tokens": 1, "completion_tokens": 1, "cost": 0],
         ]
         let data = (try? JSONSerialization.data(withJSONObject: body)) ?? Data()

@@ -31,6 +31,9 @@ enum OpenRouterError: LocalizedError {
     case http(Int, String)
     case malformedResponse(String)
     case noContent
+    /// The reply was cut off or empty twice in a row (e.g. a reasoning model
+    /// spent its whole token budget thinking).
+    case truncated
 
     var errorDescription: String? {
         switch self {
@@ -39,18 +42,32 @@ enum OpenRouterError: LocalizedError {
         case .consentRequired:
             return "Sharing with AI is off. Allow it in Settings to use AI features."
         case .http(let code, let body):
-            return "OpenRouter \(code): \(body)"
+            return "OpenRouter \(code): \(Self.readableMessage(body))"
         case .malformedResponse(let m):
             return "Malformed response: \(m)"
         case .noContent:
-            return "Model returned an empty response."
+            return "The AI model returned no answer. Please try again."
+        case .truncated:
+            return "The AI model ran out of room before answering. Please try again."
         }
+    }
+
+    /// OpenRouter errors are JSON (`{"error": {"message": …}}`); show just the message.
+    static func readableMessage(_ body: String) -> String {
+        guard let data = body.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let error = json["error"] as? [String: Any],
+              let message = error["message"] as? String, !message.isEmpty
+        else { return String(body.prefix(200)) }
+        return message
     }
 }
 
 @Observable
 final class OpenRouterClient {
     var lastError: String?
+    /// How many requests the last text call needed (2 after a retry). For diagnostics.
+    @ObservationIgnored private(set) var lastAttempts = 0
 
     /// The user's permission to send data to OpenRouter. Every request checks it.
     let consent: AIDataConsent
@@ -69,7 +86,7 @@ final class OpenRouterClient {
     }
 
     var hasAPIKey: Bool { apiKeyProvider()?.isEmpty == false }
-    /// Always OpenRouter's Auto Router — it picks the model per request.
+    /// OpenRouter's Auto Router — it picks the model per request. Icons use `imageModel`.
     let model = HealthThresholds.OpenRouter.autoModel
 
     func setAPIKey(_ key: String) {
@@ -85,6 +102,8 @@ final class OpenRouterClient {
 
     private struct ChatResponse {
         let message: [String: Any]
+        /// `choices[0].finish_reason`, e.g. "stop" or "length" (cut off at `max_tokens`).
+        let finishReason: String?
         let model: String
         let inputTokens: Int
         let outputTokens: Int
@@ -107,6 +126,8 @@ final class OpenRouterClient {
         request.setValue("application/json",                       forHTTPHeaderField: "Content-Type")
         request.setValue(HealthThresholds.OpenRouter.httpReferer,  forHTTPHeaderField: "HTTP-Referer")
         request.setValue(HealthThresholds.OpenRouter.appTitle,     forHTTPHeaderField: "X-Title")
+        var body = body
+        body["provider"] = HealthThresholds.OpenRouter.providerPreferences
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
         let (data, response) = try await session.data(for: request)
@@ -133,11 +154,46 @@ final class OpenRouterClient {
 
         return ChatResponse(
             message: message,
+            finishReason: first["finish_reason"] as? String,
             model: (json["model"] as? String) ?? model,
             inputTokens: (usage["prompt_tokens"] as? Int) ?? 0,
             outputTokens: (usage["completion_tokens"] as? Int) ?? 0,
             costUSD: reportedCost(usage)
         )
+    }
+
+    /// Sends a text request and parses its answer, retrying once when the reply
+    /// is empty or was cut off (`finish_reason == "length"`) before it could be
+    /// parsed. Consent and key checks still run first, inside `complete`.
+    private func completeText<T>(
+        _ body: [String: Any],
+        parse: (String) throws -> T
+    ) async throws -> (value: T, response: ChatResponse) {
+        var lastWasLength = false
+        var spent: (input: Int, output: Int, cost: Double) = (0, 0, 0)
+        for attempt in 1...2 {
+            lastAttempts = attempt
+            let response = try await complete(body)
+            // A failed first attempt is still billed; report both.
+            spent = (spent.input + response.inputTokens, spent.output + response.outputTokens,
+                     spent.cost + response.costUSD)
+            let text = messageText(response.message)
+            let cutOff = response.finishReason == "length"
+            lastWasLength = cutOff
+            if !text.isEmpty {
+                do {
+                    let value = try parse(text)
+                    return (value, ChatResponse(
+                        message: response.message, finishReason: response.finishReason,
+                        model: response.model, inputTokens: spent.input,
+                        outputTokens: spent.output, costUSD: spent.cost))
+                } catch {
+                    // A complete answer that doesn't parse won't improve on retry.
+                    if !cutOff || attempt == 2 { throw cutOff ? OpenRouterError.truncated : error }
+                }
+            }
+        }
+        throw lastWasLength ? OpenRouterError.truncated : OpenRouterError.noContent
     }
 
     private func messageText(_ message: [String: Any]) -> String {
@@ -164,16 +220,13 @@ final class OpenRouterClient {
                 ["role": "user",   "content": content],
             ],
             "response_format": ["type": "json_object"],
-            // Allergens and up to 15 ingredient names add roughly 200 output tokens.
-            "max_tokens": 900,
+            // The answer is ~600 tokens; the rest is room for the capped reasoning.
+            "max_tokens": HealthThresholds.OpenRouter.mealMaxTokens,
+            "reasoning": HealthThresholds.OpenRouter.reasoning,
             "temperature": 0.1,
         ]
 
-        let response = try await complete(body)
-        let contentString = messageText(response.message)
-        guard !contentString.isEmpty else { throw OpenRouterError.noContent }
-
-        let parsed = try Self.parseFingerprint(contentString)
+        let (parsed, response) = try await completeText(body, parse: Self.parseFingerprint)
         return MealFingerprintAnalysis(
             fingerprint: parsed,
             model: response.model,
@@ -200,7 +253,7 @@ final class OpenRouterClient {
         """
 
         let body: [String: Any] = [
-            "model": model,
+            "model": HealthThresholds.OpenRouter.imageModel,
             "messages": [
                 ["role": "user", "content": prompt],
             ],
@@ -263,15 +316,14 @@ final class OpenRouterClient {
                 ["role": "user",   "content": "Exercise: \"\(exerciseName)\". Return the JSON object."],
             ],
             "response_format": ["type": "json_object"],
-            "max_tokens": 200,
+            // The answer is ~50 tokens; the rest is room for the capped reasoning.
+            "max_tokens": HealthThresholds.OpenRouter.muscleMaxTokens,
+            "reasoning": HealthThresholds.OpenRouter.reasoning,
             "temperature": 0.0,
         ]
 
-        let response = try await complete(body)
-        let contentString = messageText(response.message)
-        guard !contentString.isEmpty else { throw OpenRouterError.noContent }
-
-        let (primary, secondary) = try parseMuscleClassification(contentString)
+        let (groups, response) = try await completeText(body, parse: parseMuscleClassification)
+        let (primary, secondary) = groups
         return ExerciseMuscleClassification(
             primary: primary,
             secondary: secondary,
