@@ -83,6 +83,83 @@ Not repeated in keywords: the app name ("Longevity", "Direction") and the catego
 
 ---
 
+## Listing text — German (de-DE)
+
+The app itself is English; the German store page says so in its second line.
+
+**Name:**
+
+```
+Longevity Direction
+```
+
+**Subtitle** (30 / 30):
+
+```
+Bio-Alter, Training, Ernährung
+```
+
+**Promotional text** (169 / 170):
+
+```
+Sieh, was deine Apple-Health-Daten über dein biologisches Alter sagen und woran du zuerst arbeiten solltest. Training, Essen und Blutwerte – alles bleibt auf dem iPhone.
+```
+
+**Description** (2710 / 4000):
+
+```
+Longevity Direction macht aus deinen Apple-Health-Daten eine klare Einschätzung: Wie alt wirkt dein Körper im Vergleich zu deinem tatsächlichen Alter? Die App zeigt, was für dich spricht, wo die größte Chance liegt und worauf du dich heute konzentrieren solltest.
+
+Die App ist auf Englisch.
+
+FOCUS
+- Eine Schätzung deines biologischen Alters aus Aktivität, Herz, Schlaf und Körperdaten in Apple Health.
+- Eine Aufschlüsselung nach Faktoren, damit du siehst, woher jedes Jahr kommt.
+- Eine oberste Priorität mit Begründung, dazu die nächsten Punkte auf der Liste.
+- Jede Zahl ist nachvollziehbar. Nichts verschwindet in einer Blackbox.
+
+TRAIN
+- Krafttraining mit Sätzen, Wiederholungen und Gewicht protokollieren.
+- Sehen, was du beim letzten Mal geschafft hast, mit einem Gewichtsvorschlag für heute.
+- Wöchentliche Sätze pro Muskelgruppe verfolgen.
+
+NUTRITION
+- Barcode scannen oder nach Namen suchen, um verpackte Lebensmittel aus Open Food Facts einzutragen. Ohne Konto, ohne Schlüssel.
+- Eine Mahlzeit per Foto erfassen. Foto-Schätzungen nutzen KI über OpenRouter und brauchen deinen eigenen OpenRouter-API-Schlüssel. Die App fragt, bevor etwas gesendet wird.
+- Kalorien, Eiweiß, Kohlenhydrate, Fett und Ballaststoffe im Vergleich zu deinen eigenen Tageszielen.
+
+BLOODWORK
+- Laborwerte von Hand eintragen, zum Beispiel ApoB, HbA1c, hs-CRP und Blutfette.
+- Jeder Wert wird mit belegten Referenzbereichen verglichen, die Quellen werden angezeigt.
+
+NORWEGIAN 4x4
+- Ein geführtes 31-Minuten-Intervalltraining: Aufwärmen, vier harte Runden, drei Erholungsphasen und Ausklang.
+- Live-Herzfrequenz-Führung und haptische Hinweise auf der Apple Watch mit der App Longevity Watch.
+- Eine Live-Aktivität zeigt Phase und Timer auf dem Sperrbildschirm und in der Dynamic Island.
+- Einheiten mit konstanter Herzfrequenz und ein monatlicher Herz-Check bei fester Belastung.
+- Fertige Workouts werden in Apple Health gespeichert, bei Outdoor-Einheiten mit Route.
+
+DIGESTION INSIGHTS (OPTIONAL)
+- Standardmäßig aus. Eingeschaltet kannst du Beschwerden im Nutrition-Tab eintragen.
+- Eine Analyse direkt auf dem Gerät sucht nach Zutaten, auf die deine Beschwerden oft folgen, und nach wie vielen Stunden.
+- Auf den Hauptbildschirmen taucht nichts davon auf.
+
+PRIVAT VON GRUND AUF
+- Kein Konto, keine Registrierung, kein Tracking.
+- Deine Gesundheitsdaten bleiben auf deinem Gerät.
+- KI-Funktionen sind optional, laufen nur mit deinem eigenen Schlüssel und erst nach deiner Zustimmung. Jede Anfrage bittet OpenRouter, nur Anbieter zu nutzen, die deine Daten weder speichern noch damit trainieren.
+
+Longevity Direction ist kein Medizinprodukt und gibt keine medizinischen Ratschläge. Die Schätzungen dienen nur zur Information.
+```
+
+**Keywords** (96 / 100):
+
+```
+biologisches alter,4x4,intervalltraining,vo2max,hrv,krafttraining,makros,kalorien,blutwerte,puls
+```
+
+---
+
 ## App Review Information → Notes
 
 > Copy everything between the lines into the "Notes" field. Sign-in required: **No**.
