@@ -1,6 +1,6 @@
 # Privacy Policy — Longevity Direction
 
-_Effective 28 November 2026_
+_Effective 30 November 2026_
 
 Longevity Direction is an iPhone and Apple Watch app for health, training and nutrition. It was built to keep your data on your device. This page explains what the app does with your data, and the few cases where something leaves your device.
 
@@ -59,7 +59,7 @@ The Watch app reads your heart rate during a guided workout, gives live coaching
 
 ## Open Food Facts (barcodes and food search)
 
-When you scan a barcode or search for a food, the app sends **the barcode number or your search text** to [Open Food Facts](https://world.openfoodfacts.org), a free, open food database. Nothing else is sent: no photos, no health data, no account. The camera image used to read the barcode stays on your device. Open Food Facts handles requests under its own [privacy policy](https://world.openfoodfacts.org/privacy).
+When you scan a barcode or search for a food, the app sends **the barcode number or your search text** to [Open Food Facts](https://world.openfoodfacts.org), a free, open food database. The app adds no photos, no health data and no account. As with any internet request, Open Food Facts also receives your IP address and the app's name and version. The camera image used to read the barcode stays on your device. Open Food Facts handles requests under its own [privacy policy](https://world.openfoodfacts.org/privacy), which lists IP addresses and logs of visits as kept for 3 years.
 
 ## AI features via OpenRouter (optional, off by default)
 
@@ -80,6 +80,8 @@ When they are on, the app sends:
 
 - **Meal photos**, with location and other metadata removed, for nutrition estimation.
 - **Exercise names**, for the icon and the muscle groups.
+
+Each request also carries your OpenRouter API key, so OpenRouter can link it to your OpenRouter account, and, as with any internet request, your IP address.
 
 No Apple Health data, bloodwork, symptoms or other personal data is sent.
 

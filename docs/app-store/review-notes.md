@@ -219,21 +219,24 @@ These links work once `docs/privacy.md` and `docs/support.md` are pushed to `mai
 | Primary category | Health & Fitness |
 | Secondary category (optional) | Food & Drink, or Medical (Medical brings closer review; Health & Fitness alone is fine) |
 | Bundle ID | FabianKirschenmann.Longevity-Compass (internal only, never shown) |
-| Content rights | Does not contain third-party content that needs rights (Open Food Facts data is ODbL and fetched at run time) |
+| Content rights | **Yes, uses third-party content, with the necessary rights** (saved). The app shows AI output from OpenRouter and Open Food Facts data (ODbL), both fetched at run time |
 | Age rating | Answer "None" to everything except "Medical/Treatment Information": **Infrequent/Mild**. Expected result: 12+ or lower, depending on the current questionnaire |
 
 ## App Privacy (the "nutrition label")
 
 The answers match the bundled privacy manifest (`PrivacyInfo.xcprivacy`).
 
-**Do you or your third-party partners collect data from this app?** → **Yes**. That's because meal photos and exercise names go to OpenRouter when the user allows it.
+**Do you or your third-party partners collect data from this app?** → **Yes**. That's because meal photos and exercise names go to OpenRouter when the user allows it, and food searches and barcodes go to Open Food Facts.
 
 | Data type | Collected | Linked to user | Tracking | Purpose |
 |---|---|---|---|---|
-| Photos or Videos | Yes | No | No | App Functionality |
-| Other User Content (exercise names) | Yes | No | No | App Functionality |
+| Photos or Videos | Yes | **Yes** | No | App Functionality |
+| Other User Content (exercise names) | Yes | **Yes** | No | App Functionality |
+| Search History (food searches and barcodes) | Yes | **Yes** | No | App Functionality |
 
-Everything else: **not collected**. That includes Health & Fitness, Location, Identifiers, Usage Data, Diagnostics and Contact Info, because none of it leaves the device or goes to anyone. Open Food Facts lookups (barcode number or search text) are processed in real time and not tied to the user, so Apple doesn't count them as collection.
+Everything else: **not collected**. That includes Health & Fitness, Location, Identifiers, Usage Data, Diagnostics and Contact Info, because the app does not send any of it off the device. IP addresses reach both services with every request.
+
+**Why "linked" and why Search History (decided 2026-11-30, conservative reading):** OpenRouter requests carry the user's own API key, which belongs to their OpenRouter account. Open Food Facts' privacy policy says it keeps IP addresses and logs of visits for 3 years; it does not say whether API calls or search text are in those logs. Apple treats personal data as linked to the user.
 
 **No-data-collection routing:** Every OpenRouter request sets `provider.data_collection: "deny"`, so OpenRouter routes it only to providers that don't store or train on requests.
 
