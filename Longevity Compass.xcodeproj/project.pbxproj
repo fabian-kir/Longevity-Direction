@@ -430,14 +430,14 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "Longevity Compass/Longevity_Compass.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = M7M645C636;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Longevity Compass/Info.plist";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Longevity Direction uses the camera to scan barcodes on packaged foods and to photograph meals. Meal photos are sent to the AI provider set up in Settings for nutrition estimation. Barcode numbers are looked up on Open Food Facts.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Longevity Direction reads your Apple Health data on this device so it can show what most needs your attention. Nothing leaves your iPhone.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Longevity Direction writes blood-pressure readings and your guided workouts, routes and effort ratings to Apple Health so Health remains the single source of truth.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Longevity Direction reads your Apple Health data on this device so it can show what most needs your attention. Your Health data never leaves your device.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Longevity Direction writes blood-pressure readings, glucose values and your guided workouts, routes and effort ratings to Apple Health so Health remains the single source of truth.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Longevity Direction records the GPS route of outdoor workouts and saves it with the workout in Apple Health.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Longevity Direction uses photos of meals to estimate nutrition. Photos are sent to the AI provider set up in Settings.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -454,12 +454,15 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "FabianKirschenmann.Longevity-Compass";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -470,14 +473,14 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "Longevity Compass/Longevity_Compass.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = M7M645C636;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Longevity Compass/Info.plist";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Longevity Direction uses the camera to scan barcodes on packaged foods and to photograph meals. Meal photos are sent to the AI provider set up in Settings for nutrition estimation. Barcode numbers are looked up on Open Food Facts.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Longevity Direction reads your Apple Health data on this device so it can show what most needs your attention. Nothing leaves your iPhone.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Longevity Direction writes blood-pressure readings and your guided workouts, routes and effort ratings to Apple Health so Health remains the single source of truth.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Longevity Direction reads your Apple Health data on this device so it can show what most needs your attention. Your Health data never leaves your device.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Longevity Direction writes blood-pressure readings, glucose values and your guided workouts, routes and effort ratings to Apple Health so Health remains the single source of truth.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Longevity Direction records the GPS route of outdoor workouts and saves it with the workout in Apple Health.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Longevity Direction uses photos of meals to estimate nutrition. Photos are sent to the AI provider set up in Settings.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -494,12 +497,15 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "FabianKirschenmann.Longevity-Compass";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -632,7 +638,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = M7M645C636;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
@@ -641,7 +647,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Longevity Compass.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Longevity Compass";
 			};
 			name = Debug;
@@ -651,7 +657,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = M7M645C636;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
@@ -660,7 +666,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Longevity Compass.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Longevity Compass";
 			};
 			name = Release;
@@ -672,7 +678,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "Longevity Watch Watch App/Longevity Watch Watch App.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = M7M645C636;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -710,7 +716,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "Longevity Watch Watch App/Longevity Watch Watch App.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = M7M645C636;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -746,7 +752,7 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = M7M645C636;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -769,7 +775,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -778,7 +784,7 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = M7M645C636;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -801,7 +807,7 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
