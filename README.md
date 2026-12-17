@@ -1,19 +1,36 @@
 # Longevity Direction
 
+<p align="center">
+  <img src="docs/media/hero.png" alt="Longevity Direction on iPhone and Apple Watch: the Focus tab with the biological-age estimate, the nutrition overview, the Norwegian 4×4 workout and the watch app during an interval">
+</p>
+
 An iPhone and Apple Watch app for training, nutrition and health data: a gym log with
 progression targets, a guided Norwegian 4×4 interval workout, photo and barcode nutrition logging,
 and a transparent estimate of how old your physiology looks compared with your actual age.
+I use it every day, mostly the workout tracking and the nutrition log.
 
-I built it as a learning project, to find out how far you get with AI coding agents on a real,
-non-trivial app and how to steer them well. The parts I use most day to day are the workout
-tracking and the nutrition log.
+<!-- App Store badge and link go here once the app is live. -->
 
 [![CI](https://github.com/fabian-kir/Longevity-Direction/actions/workflows/ci.yml/badge.svg)](https://github.com/fabian-kir/Longevity-Direction/actions/workflows/ci.yml)
 ![Platform](https://img.shields.io/badge/platform-iOS%2026%20%7C%20watchOS%2026-blue)
 ![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%2B%20SwiftData-orange)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> Longevity Direction is a personal learning project. It is not a medical device and gives no medical advice.
+## At a glance
+
+- **A finished product by one person.** Six months of work, about 40,000 lines of Swift and
+  about 280 automated tests, for iPhone and Apple Watch.
+- **Written by AI coding agents, checked like engineering.** The idea, the research behind the
+  models and the product decisions are mine; agents wrote the code. Larger features were planned
+  first, built as separate units with their own tests and reviewed before merge.
+  See [How it was built](#how-it-was-built).
+- **Statistics that were tested before release.** The app looks for links between foods and
+  digestive symptoms with a Bayesian model that runs on the phone. I tested it on simulated users
+  where the true answer is known. It reported no false clear pattern in 208 analyses, and it needs
+  months of data, which the app tells the user up front.
+- **Private by design.** No account and no backend. Health data stays on the device.
+
+> Longevity Direction is a personal project. It is not a medical device and gives no medical advice.
 > The biological-age figure is a proxy built from wearable and lab values, not a diagnosis.
 
 ## Screens
@@ -179,6 +196,29 @@ BackgroundTasks, Charts, Accelerate.
   model gradient against finite differences, the level rules and the simulation tools. A separate
   simulation study (`digestion-sim`) checks calibration and recovery of planted triggers.
 - GitHub Actions runs both suites on every push and pull request to `main`.
+
+## How it was built
+
+AI coding agents wrote the code in this repository. My part was the idea, the research behind the
+models, the product decisions and the checking. Because I did not write the code by hand, the
+project is set up so that its claims can be checked:
+
+- **Plans before code.** Larger features start as a written plan that is split into units. An
+  agent builds each unit on its own branch with its own tests, and a final step reviews the whole
+  before it is merged. The skills I use for this are in
+  [agent-skills](https://github.com/fabian-kir/agent-skills).
+- **Known answers.** The sampler is tested against distributions whose true values are known, and
+  the model gradient against finite differences.
+- **Simulation before release.** Digestion Insights was run on synthetic users with and without a
+  planted trigger. The study refuted the expectation of first evidence after about two weeks, so
+  the app tells users to expect weeks to months.
+- **Methods written down.** Both engines have a methodology document that states the assumptions
+  and the limits.
+- **Continuous integration.** Every push runs the test suites.
+
+I study Engineering Cybernetics at the University of Stuttgart. Estimating a quantity from noisy,
+irregularly sampled measurements and finding delayed effects in a time series are problems from
+that field, which is why the two engines look the way they do.
 
 ## Build and run
 
