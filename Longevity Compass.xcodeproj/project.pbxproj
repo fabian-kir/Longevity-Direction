@@ -684,7 +684,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Longevity-Watch-Watch-App-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Longevity Watch";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Longevity Direction reads your heart rate and workout metrics during a guided workout to give real-time heart-rate coaching. Nothing leaves your device.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Longevity Direction reads your heart rate and workout metrics during a guided workout to give real-time heart-rate coaching. Your Health data stays on your Apple Watch and iPhone.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Longevity Direction saves your guided workouts, with their intervals and outdoor routes, to Apple Health.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Longevity Direction records the GPS route of outdoor workouts and saves it with the workout in Apple Health.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
@@ -722,7 +722,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Longevity-Watch-Watch-App-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Longevity Watch";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Longevity Direction reads your heart rate and workout metrics during a guided workout to give real-time heart-rate coaching. Nothing leaves your device.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Longevity Direction reads your heart rate and workout metrics during a guided workout to give real-time heart-rate coaching. Your Health data stays on your Apple Watch and iPhone.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Longevity Direction saves your guided workouts, with their intervals and outdoor routes, to Apple Health.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Longevity Direction records the GPS route of outdoor workouts and saves it with the workout in Apple Health.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
